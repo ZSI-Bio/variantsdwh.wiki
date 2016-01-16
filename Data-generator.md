@@ -11,7 +11,7 @@ There has to be a table with variants and its frequencies present in hive.(We us
 
 # Usage
 
-    Usage: spark-submit <spark-options> pl.edu.pw.elka.GenerateDataJob -a [AnnotationTable] -v [VariantTable] 
+    Usage: spark-submit <spark-options> pl.edu.pw.elka.GenerateDataJob -a [AnnotationTable] 
                         -d <CountryDictionaryPath> -s <SamplesNumber> -o <OutputPath>
 
             -a, --annotations-table  <arg>   Name of table in hive that contains dbNSFP
@@ -21,10 +21,7 @@ There has to be a table with variants and its frequencies present in hive.(We us
             -o, --output-path  <arg>         Where to store the ocr files with generated
                                              variants.
             -s, --samples-number  <arg>      Number of samples to generate.
-            -v, --variants-table  <arg>      Name of table in hive that contains variants
-                                             which parameters will be used for the generated
-                                             ones. (default = VARIANTS)
-
+            
             --help                           Show help message
 
 # Algorithm
