@@ -1396,80 +1396,1182 @@ limit 10;
 ###Query3a
 ####raw
 #####Hive
+```sql
+SELECT gp_trans_id
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM dim_genomic_position_ensembl
+LEFT JOIN (
+          SELECT f_chr
+               , f_pos
+               , f_alt
+               , f_v_id
+               , f_variant_name
+               , cast(SUM(if(f_genotype='1/1',2,1)) as double) / (2*s_cnt) as var_frequency
+               , f_ensembl_gp_id, f_d_id
+          FROM fact_new_pq
+          LEFT JOIN (
+                    SELECT  COUNT(DISTINCT f_sample_id) as s_cnt 
+                    FROM fact_new_pq) sam_cnt  ON 1 = 1
+          WHERE f_ensembl_gp_id IS NOT NULL
+          GROUP BY f_chr, f_pos, f_alt, f_variant_name, f_v_id, s_cnt, f_ensembl_gp_id, f_d_id) var_freq 
+ON f_ensembl_gp_id=gp_id
+LEFT JOIN dim_variant_predictions ON v_id=f_v_id
+LEFT JOIN dim_disease ON d_id=f_d_id
+WHERE var_frequency <= 0.01 AND v_fathmm_pred = 'D' AND  d_omim_id='OMIM:308230'
+GROUP BY gp_trans_id
+LIMIT 10;
+```
 #####SparkSQL
+```sql
+SELECT gp_trans_id
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM dim_genomic_position_ensembl
+LEFT JOIN (
+          SELECT f_chr
+               , f_pos
+               , f_alt
+               , f_v_id
+               , f_variant_name
+               , cast(SUM(if(f_genotype='1/1',2,1)) as double) / (2*s_cnt) as var_frequency
+               , f_ensembl_gp_id, f_d_id
+          FROM fact_new_pq
+          LEFT JOIN (
+                    SELECT  COUNT(DISTINCT f_sample_id) as s_cnt 
+                    FROM fact_new_pq) sam_cnt  ON 1 = 1
+          WHERE f_ensembl_gp_id IS NOT NULL
+          GROUP BY f_chr, f_pos, f_alt, f_variant_name, f_v_id, s_cnt, f_ensembl_gp_id, f_d_id) var_freq 
+ON f_ensembl_gp_id=gp_id
+LEFT JOIN dim_variant_predictions ON v_id=f_v_id
+LEFT JOIN dim_disease ON d_id=f_d_id
+WHERE var_frequency <= 0.01 AND v_fathmm_pred = 'D' AND  d_omim_id='OMIM:308230'
+GROUP BY gp_trans_id
+LIMIT 10;
+```
 #####Presto
+```sql
+SELECT gp_trans_id
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM dim_genomic_position_ensembl
+LEFT JOIN (
+          SELECT f_chr
+               , f_pos
+               , f_alt
+               , f_v_id
+               , f_variant_name
+               , cast(SUM(if(f_genotype='1/1',2,1)) as double) / (2*s_cnt) as var_frequency
+               , f_ensembl_gp_id, f_d_id
+          FROM fact_new_pq
+          LEFT JOIN (
+                    SELECT  COUNT(DISTINCT f_sample_id) as s_cnt 
+                    FROM fact_new_pq) sam_cnt  ON 1 = 1
+          WHERE f_ensembl_gp_id IS NOT NULL
+          GROUP BY f_chr, f_pos, f_alt, f_variant_name, f_v_id, s_cnt, f_ensembl_gp_id, f_d_id) var_freq 
+ON f_ensembl_gp_id=gp_id
+LEFT JOIN dim_variant_predictions ON v_id=f_v_id
+LEFT JOIN dim_disease ON d_id=f_d_id
+WHERE var_frequency <= 0.01 AND v_fathmm_pred = 'D' AND  d_omim_id='OMIM:308230'
+GROUP BY gp_trans_id
+LIMIT 10;
+```
 
 ####aggr
 #####Hive
+```sql
+SELECT gp_trans_id
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM dim_genomic_position_ensembl
+LEFT JOIN (
+          SELECT f_chr
+               , f_pos
+               , f_alt
+               , f_v_id
+               , f_variant_name
+               , (cast(SUM(if(f_genotype='1/1',2,1) * f_cnt_alter) as double) / (2 * f_total_samples)) as var_frequency
+               , f_ensembl_gp_id, f_d_id
+          FROM fact_agg_genotypes_counts_pq
+          WHERE f_ensembl_gp_id IS NOT NULL
+          GROUP BY f_chr, f_pos, f_alt, f_variant_name, f_ensembl_gp_id, f_v_id, f_total_samples, f_d_id
+          ) var_freq
+ON f_ensembl_gp_id=gp_id
+LEFT JOIN dim_variant_predictions ON f_v_id = v_id
+LEFT JOIN dim_disease ON d_id=f_d_id
+WHERE var_frequency <= 0.01 and v_fathmm_pred = 'D' AND d_omim_id='OMIM:308230'
+GROUP BY gp_trans_id
+LIMIT 10;
+```
 #####SparkSQL
+```sql
+SELECT gp_trans_id
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM dim_genomic_position_ensembl
+LEFT JOIN (
+          SELECT f_chr
+               , f_pos
+               , f_alt
+               , f_v_id
+               , f_variant_name
+               , (cast(SUM(if(f_genotype='1/1',2,1) * f_cnt_alter) as double) / (2 * f_total_samples)) as var_frequency
+               , f_ensembl_gp_id, f_d_id
+          FROM fact_agg_genotypes_counts_pq
+          WHERE f_ensembl_gp_id IS NOT NULL
+          GROUP BY f_chr, f_pos, f_alt, f_variant_name, f_ensembl_gp_id, f_v_id, f_total_samples, f_d_id
+          ) var_freq
+ON f_ensembl_gp_id=gp_id
+LEFT JOIN dim_variant_predictions ON f_v_id = v_id
+LEFT JOIN dim_disease ON d_id=f_d_id
+WHERE var_frequency <= 0.01 and v_fathmm_pred = 'D' AND d_omim_id='OMIM:308230'
+GROUP BY gp_trans_id
+LIMIT 10;
+```
 #####Presto
+```sql
+SELECT gp_trans_id
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM dim_genomic_position_ensembl
+LEFT JOIN (
+          SELECT f_chr
+               , f_pos
+               , f_alt
+               , f_v_id
+               , f_variant_name
+               , (cast(SUM(if(f_genotype='1/1',2,1) * f_cnt_alter) as double) / (2 * f_total_samples)) as var_frequency
+               , f_ensembl_gp_id, f_d_id
+          FROM fact_agg_genotypes_counts_pq
+          WHERE f_ensembl_gp_id IS NOT NULL
+          GROUP BY f_chr, f_pos, f_alt, f_variant_name, f_ensembl_gp_id, f_v_id, f_total_samples, f_d_id
+          ) var_freq
+ON f_ensembl_gp_id=gp_id
+LEFT JOIN dim_variant_predictions ON f_v_id = v_id
+LEFT JOIN dim_disease ON d_id=f_d_id
+WHERE var_frequency <= 0.01 and v_fathmm_pred = 'D' AND d_omim_id='OMIM:308230'
+GROUP BY gp_trans_id
+LIMIT 10;
+```
 #####MonetDB
+```sql
+SELECT gp_trans_id
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM dwh.dim_genomic_position_ensembl
+LEFT JOIN (
+          SELECT f_chr
+               , f_pos
+               , f_alt
+               , f_v_id
+               , f_variant_name
+               , (cast(SUM((CASE WHEN f_genotype='1/1' THEN 2 ELSE 1 END) * f_cnt_alter) as double) / (2 * f_total_samples)) as var_frequency
+               , f_ensembl_gp_id, f_d_id
+          FROM dwh.fact_agg_genotypes_counts
+          WHERE f_ensembl_gp_id IS NOT NULL
+          GROUP BY f_chr, f_pos, f_alt, f_variant_name, f_ensembl_gp_id, f_v_id, f_total_samples, f_d_id
+          ) var_freq
+ON f_ensembl_gp_id=gp_id
+LEFT JOIN dwh.dim_variant_predictions ON f_v_id = v_id
+LEFT JOIN dwh.dim_disease ON d_id=f_d_id
+WHERE var_frequency <= 0.01 and v_fathmm_pred = 'D' AND d_omim_id='OMIM:308230'
+GROUP BY gp_trans_id
+LIMIT 10;
+```
 
 ####aggr+denorm
 #####Hive
+```sql
+SELECT gp_trans_id
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM (
+SELECT f_chr
+     , f_pos
+     , f_alt
+     , f_variant_name
+     , gp_trans_id
+     , cast(SUM(if(f_genotype='1/1',2,1) * f_cnt_alter) as double) / (2 * f_total_samples) as var_frequency
+FROM fact_agg_genotypes_counts_dims_orc
+WHERE v_fathmm_pred = 'D' and f_ensembl_gp_id IS NOT NULL AND d_omim_id='OMIM:308230'
+GROUP BY f_chr, f_pos, f_alt, f_variant_name, gp_trans_id, f_total_samples
+) t
+WHERE var_frequency <= 0.01 
+GROUP BY gp_trans_id
+LIMIT 10;
+```
 #####SparkSQL
+```sql
+SELECT gp_trans_id
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM (
+SELECT f_chr
+     , f_pos
+     , f_alt
+     , f_variant_name
+     , gp_trans_id
+     , cast(SUM(if(f_genotype='1/1',2,1) * f_cnt_alter) as double) / (2 * f_total_samples) as var_frequency
+FROM fact_agg_genotypes_counts_dims_orc
+WHERE v_fathmm_pred = 'D' and f_ensembl_gp_id IS NOT NULL AND d_omim_id='OMIM:308230'
+GROUP BY f_chr, f_pos, f_alt, f_variant_name, gp_trans_id, f_total_samples
+) t
+WHERE var_frequency <= 0.01 
+GROUP BY gp_trans_id
+LIMIT 10;
+```
 #####Presto
+```sql
+SELECT gp_trans_id
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM (
+SELECT f_chr
+     , f_pos
+     , f_alt
+     , f_variant_name
+     , gp_trans_id
+     , cast(SUM(if(f_genotype='1/1',2,1) * f_cnt_alter) as double) / (2 * f_total_samples) as var_frequency
+FROM fact_agg_genotypes_counts_dims_orc
+WHERE v_fathmm_pred = 'D' and f_ensembl_gp_id IS NOT NULL AND d_omim_id='OMIM:308230'
+GROUP BY f_chr, f_pos, f_alt, f_variant_name, gp_trans_id, f_total_samples
+) t
+WHERE var_frequency <= 0.01 
+GROUP BY gp_trans_id
+LIMIT 10;
+```
 #####MonetDB
+```sql
+SELECT gp_trans_id
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM (
+SELECT f_chr
+     , f_pos
+     , f_alt
+     , f_variant_name
+     , gp_trans_id
+     , cast(SUM((CASE WHEN f_genotype='1/1' THEN 2 ELSE 1 END) * f_cnt_alter) as double) / (2 * f_total_samples) as var_frequency
+FROM dwh.fact_agg_genotypes_counts_dims
+WHERE v_fathmm_pred = 'D' and f_ensembl_gp_id IS NOT NULL AND d_omim_id='OMIM:308230'
+GROUP BY f_chr, f_pos, f_alt, f_variant_name, gp_trans_id, f_total_samples
+) t
+WHERE var_frequency <= 0.01 
+GROUP BY gp_trans_id
+LIMIT 10;
+```
 ######Kylin
-
+```sql
+select 
+     gp_trans_id,
+     SUM(var_frequency) as cum_freq
+FROM(
+SELECT f_chr
+        , f_pos
+        , f_alt
+        , f_variant_name
+        , gp_trans_id
+     , cast(SUM(f_cnt_alter*genotype_val) as double )/(2 * min(f_total_samples)) as var_frequency
+FROM (
+    SELECT f_chr
+        , f_pos
+        , f_alt
+        , f_variant_name
+        , gp_trans_id,
+        COUNT(DISTINCT f_variant_name) as distinct_variant_cnt,
+        max(f_total_samples) as f_total_samples,
+        min(f_cnt_alter) as f_cnt_alter,
+        case when f_genotype='1/1'THEN 2 else 1 end as genotype_val
+    FROM fact_agg_genotypes_counts_dims_orc
+    WHERE v_fathmm_pred = 'D' and f_ensembl_gp_id IS NOT NULL AND d_omim_id='OMIM:308230'
+    GROUP BY f_chr, f_pos, f_alt, f_variant_name, gp_trans_id, gp_exon_num,case when f_genotype='1/1'THEN 2 else 1 end
+    )
+group by f_chr, f_pos, f_alt, f_variant_name, gp_trans_id
+)
+WHERE var_frequency <= 0.01
+group by gp_trans_id
+limit 10;
+```
 
 ###Query3b
 ####raw
 #####Hive
+```sql
+SELECT gp_trans_id,
+gp_exon_num
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM dim_genomic_position_ensembl
+LEFT JOIN (
+          SELECT f_chr
+               , f_pos
+               , f_alt
+               , f_v_id
+               , f_variant_name
+               , cast(SUM(if(f_genotype='1/1',2,1)) as double) / (2*s_cnt) as var_frequency
+               , f_ensembl_gp_id, f_d_id
+          FROM fact_new_pq
+          LEFT JOIN (
+                    SELECT  COUNT(DISTINCT f_sample_id) as s_cnt 
+                    FROM fact_new_pq) sam_cnt  ON 1 = 1
+          WHERE f_ensembl_gp_id IS NOT NULL
+          GROUP BY f_chr, f_pos, f_alt, f_variant_name, f_v_id, s_cnt, f_ensembl_gp_id, f_d_id) var_freq 
+ON f_ensembl_gp_id=gp_id
+LEFT JOIN dim_variant_predictions ON v_id=f_v_id
+LEFT JOIN dim_disease ON d_id=f_d_id
+WHERE var_frequency <= 0.01 AND v_fathmm_pred = 'D' AND  d_omim_id='OMIM:308230'
+GROUP BY gp_trans_id,gp_exon_num
+LIMIT 10;
+```
 #####SparkSQL
+```sql
+SELECT gp_trans_id,
+gp_exon_num
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM dim_genomic_position_ensembl
+LEFT JOIN (
+          SELECT f_chr
+               , f_pos
+               , f_alt
+               , f_v_id
+               , f_variant_name
+               , cast(SUM(if(f_genotype='1/1',2,1)) as double) / (2*s_cnt) as var_frequency
+               , f_ensembl_gp_id, f_d_id
+          FROM fact_new_pq
+          LEFT JOIN (
+                    SELECT  COUNT(DISTINCT f_sample_id) as s_cnt 
+                    FROM fact_new_pq) sam_cnt  ON 1 = 1
+          WHERE f_ensembl_gp_id IS NOT NULL
+          GROUP BY f_chr, f_pos, f_alt, f_variant_name, f_v_id, s_cnt, f_ensembl_gp_id, f_d_id) var_freq 
+ON f_ensembl_gp_id=gp_id
+LEFT JOIN dim_variant_predictions ON v_id=f_v_id
+LEFT JOIN dim_disease ON d_id=f_d_id
+WHERE var_frequency <= 0.01 AND v_fathmm_pred = 'D' AND  d_omim_id='OMIM:308230'
+GROUP BY gp_trans_id,gp_exon_num
+LIMIT 10;
+```
 #####Presto
-
+```sql
+SELECT gp_trans_id,
+gp_exon_num
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM dim_genomic_position_ensembl
+LEFT JOIN (
+          SELECT f_chr
+               , f_pos
+               , f_alt
+               , f_v_id
+               , f_variant_name
+               , cast(SUM(if(f_genotype='1/1',2,1)) as double) / (2*s_cnt) as var_frequency
+               , f_ensembl_gp_id, f_d_id
+          FROM fact_new_pq
+          LEFT JOIN (
+                    SELECT  COUNT(DISTINCT f_sample_id) as s_cnt 
+                    FROM fact_new_pq) sam_cnt  ON 1 = 1
+          WHERE f_ensembl_gp_id IS NOT NULL
+          GROUP BY f_chr, f_pos, f_alt, f_variant_name, f_v_id, s_cnt, f_ensembl_gp_id, f_d_id) var_freq 
+ON f_ensembl_gp_id=gp_id
+LEFT JOIN dim_variant_predictions ON v_id=f_v_id
+LEFT JOIN dim_disease ON d_id=f_d_id
+WHERE var_frequency <= 0.01 AND v_fathmm_pred = 'D' AND  d_omim_id='OMIM:308230'
+GROUP BY gp_trans_id,gp_exon_num
+LIMIT 10;
+```
 ####aggr
 #####Hive
+```sql
+SELECT gp_trans_id,
+gp_exon_num
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM dim_genomic_position_ensembl
+LEFT JOIN (
+          SELECT f_chr
+               , f_pos
+               , f_alt
+               , f_v_id
+               , f_variant_name
+               , (cast(SUM(if(f_genotype='1/1',2,1) * f_cnt_alter) as double) / (2 * f_total_samples)) as var_frequency
+               , f_ensembl_gp_id, f_d_id
+          FROM fact_agg_genotypes_counts_pq
+          WHERE f_ensembl_gp_id IS NOT NULL
+          GROUP BY f_chr, f_pos, f_alt, f_variant_name, f_ensembl_gp_id, f_v_id, f_total_samples, f_d_id
+          ) var_freq
+ON f_ensembl_gp_id=gp_id
+LEFT JOIN dim_variant_predictions ON f_v_id = v_id
+LEFT JOIN dim_disease ON d_id=f_d_id
+WHERE var_frequency <= 0.01 and v_fathmm_pred = 'D' AND d_omim_id='OMIM:308230'
+GROUP BY gp_trans_id,gp_exon_num
+LIMIT 10;
+```
 #####SparkSQL
+```sql
+SELECT gp_trans_id,
+gp_exon_num
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM dim_genomic_position_ensembl
+LEFT JOIN (
+          SELECT f_chr
+               , f_pos
+               , f_alt
+               , f_v_id
+               , f_variant_name
+               , (cast(SUM(if(f_genotype='1/1',2,1) * f_cnt_alter) as double) / (2 * f_total_samples)) as var_frequency
+               , f_ensembl_gp_id, f_d_id
+          FROM fact_agg_genotypes_counts_pq
+          WHERE f_ensembl_gp_id IS NOT NULL
+          GROUP BY f_chr, f_pos, f_alt, f_variant_name, f_ensembl_gp_id, f_v_id, f_total_samples, f_d_id
+          ) var_freq
+ON f_ensembl_gp_id=gp_id
+LEFT JOIN dim_variant_predictions ON f_v_id = v_id
+LEFT JOIN dim_disease ON d_id=f_d_id
+WHERE var_frequency <= 0.01 and v_fathmm_pred = 'D' AND d_omim_id='OMIM:308230'
+GROUP BY gp_trans_id,gp_exon_num
+LIMIT 10;
+```
 #####Presto
+```sql
+SELECT gp_trans_id,
+gp_exon_num
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM dim_genomic_position_ensembl
+LEFT JOIN (
+          SELECT f_chr
+               , f_pos
+               , f_alt
+               , f_v_id
+               , f_variant_name
+               , (cast(SUM(if(f_genotype='1/1',2,1) * f_cnt_alter) as double) / (2 * f_total_samples)) as var_frequency
+               , f_ensembl_gp_id, f_d_id
+          FROM fact_agg_genotypes_counts_pq
+          WHERE f_ensembl_gp_id IS NOT NULL
+          GROUP BY f_chr, f_pos, f_alt, f_variant_name, f_ensembl_gp_id, f_v_id, f_total_samples, f_d_id
+          ) var_freq
+ON f_ensembl_gp_id=gp_id
+LEFT JOIN dim_variant_predictions ON f_v_id = v_id
+LEFT JOIN dim_disease ON d_id=f_d_id
+WHERE var_frequency <= 0.01 and v_fathmm_pred = 'D' AND d_omim_id='OMIM:308230'
+GROUP BY gp_trans_id,gp_exon_num
+LIMIT 10;
+```
 #####MonetDB
-
+```sql
+SELECT gp_trans_id,
+gp_exon_num
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM dwh.dim_genomic_position_ensembl
+LEFT JOIN (
+          SELECT f_chr
+               , f_pos
+               , f_alt
+               , f_v_id
+               , f_variant_name
+               , (cast(SUM((CASE WHEN f_genotype='1/1' THEN 2 ELSE 1 END) * f_cnt_alter) as double) / (2 * f_total_samples)) as var_frequency
+               , f_ensembl_gp_id, f_d_id
+          FROM dwh.fact_agg_genotypes_counts
+          WHERE f_ensembl_gp_id IS NOT NULL
+          GROUP BY f_chr, f_pos, f_alt, f_variant_name, f_ensembl_gp_id, f_v_id, f_total_samples, f_d_id
+          ) var_freq
+ON f_ensembl_gp_id=gp_id
+LEFT JOIN dwh.dim_variant_predictions ON f_v_id = v_id
+LEFT JOIN dwh.dim_disease ON d_id=f_d_id
+WHERE var_frequency <= 0.01 and v_fathmm_pred = 'D' AND d_omim_id='OMIM:308230'
+GROUP BY gp_trans_id,gp_exon_num
+LIMIT 10;
+```
 ####aggr+denorm
 #####Hive
+```sql
+SELECT gp_trans_id,
+gp_exon_num
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM (
+SELECT f_chr
+     , f_pos
+     , f_alt
+     , f_variant_name
+     , gp_trans_id,
+    gp_exon_num
+     , cast(SUM(if(f_genotype='1/1',2,1) * f_cnt_alter) as double) / (2 * f_total_samples) as var_frequency
+FROM fact_agg_genotypes_counts_dims_orc
+WHERE v_fathmm_pred = 'D' and f_ensembl_gp_id IS NOT NULL
+GROUP BY f_chr, f_pos, f_alt, f_variant_name, gp_trans_id,gp_exon_num, f_total_samples
+) t
+WHERE var_frequency <= 0.01 AND d_omim_id='OMIM:308230'
+GROUP BY gp_trans_id,gp_exon_num
+LIMIT 10;
+```
 #####SparkSQL
+```sql
+SELECT gp_trans_id,
+gp_exon_num
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM (
+SELECT f_chr
+     , f_pos
+     , f_alt
+     , f_variant_name
+     , gp_trans_id,
+    gp_exon_num
+     , cast(SUM(if(f_genotype='1/1',2,1) * f_cnt_alter) as double) / (2 * f_total_samples) as var_frequency
+FROM fact_agg_genotypes_counts_dims_orc
+WHERE v_fathmm_pred = 'D' and f_ensembl_gp_id IS NOT NULL
+GROUP BY f_chr, f_pos, f_alt, f_variant_name, gp_trans_id,gp_exon_num, f_total_samples
+) t
+WHERE var_frequency <= 0.01 AND d_omim_id='OMIM:308230'
+GROUP BY gp_trans_id,gp_exon_num
+LIMIT 10;
+```
 #####Presto
+```sql
+SELECT gp_trans_id,
+gp_exon_num
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM (
+SELECT f_chr
+     , f_pos
+     , f_alt
+     , f_variant_name
+     , gp_trans_id,
+    gp_exon_num
+     , cast(SUM(if(f_genotype='1/1',2,1) * f_cnt_alter) as double) / (2 * f_total_samples) as var_frequency
+FROM fact_agg_genotypes_counts_dims_orc
+WHERE v_fathmm_pred = 'D' and f_ensembl_gp_id IS NOT NULL
+GROUP BY f_chr, f_pos, f_alt, f_variant_name, gp_trans_id,gp_exon_num, f_total_samples
+) t
+WHERE var_frequency <= 0.01 AND d_omim_id='OMIM:308230'
+GROUP BY gp_trans_id,gp_exon_num
+LIMIT 10;
+```
 #####MonetDB
+```sql
+SELECT gp_trans_id,
+       gp_exon_num
+     , COUNT(DISTINCT f_variant_name) as distinct_variant_cnt
+     , SUM(var_frequency) as cum_freq
+FROM (
+SELECT f_chr
+     , f_pos
+     , f_alt
+     , f_variant_name
+     , gp_trans_id,
+       gp_exon_num
+     , cast(SUM((CASE WHEN f_genotype='1/1' THEN 2 ELSE 1 END) * f_cnt_alter) as double) / (2 * f_total_samples) as var_frequency
+FROM dwh.fact_agg_genotypes_counts_dims
+WHERE v_fathmm_pred = 'D' and f_ensembl_gp_id IS NOT NULL AND d_omim_id='OMIM:308230'
+GROUP BY f_chr, f_pos, f_alt, f_variant_name, gp_trans_id,gp_exon_num, f_total_samples
+) t
+WHERE var_frequency <= 0.01 
+GROUP BY gp_trans_id,gp_exon_num
+LIMIT 10;
+```
 ######Kylin
-
-
+```sql
+select 
+     gp_trans_id
+     , gp_exon_num,
+     SUM(var_frequency) as cum_freq
+FROM(
+SELECT f_chr
+        , f_pos
+        , f_alt
+        , f_variant_name
+        , gp_trans_id
+        , gp_exon_num
+     , cast(SUM(f_cnt_alter*genotype_val) as double )/(2 * min(f_total_samples)) as var_frequency
+FROM (
+    SELECT f_chr
+        , f_pos
+        , f_alt
+        , f_variant_name
+        , gp_trans_id
+        , gp_exon_num,
+        COUNT(DISTINCT f_variant_name) as distinct_variant_cnt,
+        max(f_total_samples) as f_total_samples,
+        min(f_cnt_alter) as f_cnt_alter,
+        case when f_genotype='1/1'THEN 2 else 1 end as genotype_val
+    FROM fact_agg_genotypes_counts_dims_orc
+    WHERE v_fathmm_pred = 'D' and f_ensembl_gp_id IS NOT NULL AND d_omim_id='OMIM:308230'
+    GROUP BY f_chr, f_pos, f_alt, f_variant_name, gp_trans_id, gp_exon_num,case when f_genotype='1/1'THEN 2 else 1 end
+    )
+group by f_chr, f_pos, f_alt, f_variant_name, gp_trans_id,gp_exon_num
+)
+WHERE var_frequency <= 0.01
+group by gp_trans_id, gp_exon_num
+limit 10;
+```
 ##Query4
 
 ###Query4a
 ####raw
 #####Hive
+```sql
+SELECT
+      gp_trans_id
+    , min(avg_total_depth) as min
+    , percentile_approx(avg_total_depth, 0.25) as 25_percentile
+    , percentile_approx(avg_total_depth, 0.5) as median
+    , percentile_approx(avg_total_depth, 0.75) as 75_percentile
+    , max(avg_total_depth) as max
+FROM
+  (SELECT
+    avg(f_total_depth) as avg_total_depth
+  , f_chr
+  , f_pos
+  , f_ensembl_gp_id
+  FROM fact_new_pq
+  GROUP BY f_chr, f_pos, f_ensembl_gp_id) facts
+RIGHT JOIN dim_genomic_position_ensembl ON f_ensembl_gp_id = gp_id
+GROUP BY gp_trans_id
+ORDER BY gp_trans_id
+limit 10;
+```
 #####SparkSQL
+```sql
+SELECT
+      gp_trans_id
+    , min(avg_total_depth) as min
+    , percentile_approx(avg_total_depth, 0.25) as 25_percentile
+    , percentile_approx(avg_total_depth, 0.5) as median
+    , percentile_approx(avg_total_depth, 0.75) as 75_percentile
+    , max(avg_total_depth) as max
+FROM
+  (SELECT
+    avg(f_total_depth) as avg_total_depth
+  , f_chr
+  , f_pos
+  , f_ensembl_gp_id
+  FROM fact_new_pq
+  GROUP BY f_chr, f_pos, f_ensembl_gp_id) facts
+RIGHT JOIN dim_genomic_position_ensembl ON f_ensembl_gp_id = gp_id
+GROUP BY gp_trans_id
+ORDER BY gp_trans_id
+limit 10;
+```
 #####Presto
-
+```sql
+SELECT
+      gp_trans_id
+    , min(avg_total_depth) as min
+    , Approx_percentile(avg_total_depth, 0.25) as "25_percentile"
+    , Approx_percentile(avg_total_depth, 0.5) as median
+    , Approx_percentile(avg_total_depth, 0.75) as "75_percentile"
+    , max(avg_total_depth) as max
+FROM
+  (SELECT
+    avg(f_total_depth) as avg_total_depth
+  , f_chr
+  , f_pos
+  , f_ensembl_gp_id
+  FROM fact_new_pq
+  GROUP BY f_chr, f_pos, f_ensembl_gp_id) facts
+RIGHT JOIN dim_genomic_position_ensembl ON f_ensembl_gp_id = gp_id
+GROUP BY gp_trans_id
+ORDER BY gp_trans_id
+limit 10;
+```
 ####aggr
 #####Hive
+```sql
+SELECT gp_trans_id, 
+       Min(avg_total_depth)                     AS min, 
+       Percentile_approx(avg_total_depth, 0.25) AS 25_percentile, 
+       Percentile_approx(avg_total_depth, 0.5)  AS median, 
+       Percentile_approx(avg_total_depth, 0.75) AS 75_percentile, 
+       Max(avg_total_depth)                     AS max 
+FROM   (SELECT SUM(f_sum_total_depth) / SUM(f_cnt_alter) AS avg_total_depth, 
+               f_chr, 
+               f_pos, 
+               f_ensembl_gp_id 
+        FROM   dwh.fact_agg_counts 
+        GROUP  BY f_chr, 
+                  f_pos, 
+                  f_ensembl_gp_id) facts 
+       RIGHT JOIN dim_genomic_position_ensembl 
+               ON f_ensembl_gp_id = gp_id 
+GROUP  BY gp_trans_id
+ORDER  BY gp_trans_id 
+limit 10
+```
 #####SparkSQL
+```sql
+SELECT gp_trans_id, 
+       Min(avg_total_depth)                     AS min, 
+       Percentile_approx(avg_total_depth, 0.25) AS 25_percentile, 
+       Percentile_approx(avg_total_depth, 0.5)  AS median, 
+       Percentile_approx(avg_total_depth, 0.75) AS 75_percentile, 
+       Max(avg_total_depth)                     AS max 
+FROM   (SELECT SUM(f_sum_total_depth) / SUM(f_cnt_alter) AS avg_total_depth, 
+               f_chr, 
+               f_pos, 
+               f_ensembl_gp_id 
+        FROM   dwh.fact_agg_counts 
+        GROUP  BY f_chr, 
+                  f_pos, 
+                  f_ensembl_gp_id) facts 
+       RIGHT JOIN dim_genomic_position_ensembl 
+               ON f_ensembl_gp_id = gp_id 
+GROUP  BY gp_trans_id
+ORDER  BY gp_trans_id 
+limit 10;
+```
 #####Presto
+```sql
+SELECT gp_trans_id, 
+       Min(avg_total_depth)                     AS min, 
+       Approx_percentile(avg_total_depth, 0.25) AS 25_percentile, 
+       Approx_percentile(avg_total_depth, 0.5)  AS median, 
+       Approx_percentile(avg_total_depth, 0.75) AS 75_percentile, 
+       Max(avg_total_depth)                     AS max 
+FROM   (SELECT SUM(f_sum_total_depth) / SUM(f_cnt_alter) AS avg_total_depth, 
+               f_chr, 
+               f_pos, 
+               f_ensembl_gp_id 
+        FROM   dwh.fact_agg_counts 
+        GROUP  BY f_chr, 
+                  f_pos, 
+                  f_ensembl_gp_id) facts 
+       RIGHT JOIN dim_genomic_position_ensembl 
+               ON f_ensembl_gp_id = gp_id 
+GROUP  BY gp_trans_id
+ORDER  BY gp_trans_id; 
+```
 #####MonetDB
+``sql
+SELECT gp_trans_id, 
+   Min(avg_total_depth)                     AS min_t, 
+       QUANTILE(avg_total_depth, 0.25) AS "25_percentile", 
+       QUANTILE(avg_total_depth, 0.5)  AS median, 
+       QUANTILE(avg_total_depth, 0.75) AS "75_percentile", 
+       Max(avg_total_depth)                     AS max_t 
+FROM   (SELECT SUM(f_sum_total_depth) / SUM(f_cnt_alter) AS avg_total_depth, 
+               f_chr, 
+               f_pos, 
+               f_ensembl_gp_id,
+               gp_trans_id  
+        FROM   dwh.fact_agg_genotypes_counts
+        RIGHT JOIN dwh.dim_genomic_position_ensembl 
+               ON f_ensembl_gp_id = gp_id
+        GROUP  BY f_chr, 
+                  f_pos, 
+                  f_ensembl_gp_id,
+                  gp_trans_id 
+       ) sq 
+GROUP  BY gp_trans_id
+ORDER  BY gp_trans_id
+limit 10; 
+```
 
 ####aggr+denorm
 #####Hive
+```sql
+SELECT gp_trans_id, 
+       Min(avg_total_depth)                     AS min, 
+       Percentile_approx(avg_total_depth, 0.25) AS 25_percentile, 
+       Percentile_approx(avg_total_depth, 0.5)  AS median, 
+       Percentile_approx(avg_total_depth, 0.75) AS 75_percentile, 
+       Max(avg_total_depth)                     AS max 
+FROM   (SELECT SUM(f_sum_total_depth) / SUM(f_cnt_alter) AS avg_total_depth, 
+               f_chr, 
+               f_pos, 
+               f_ensembl_gp_id 
+        FROM   dwh.fact_agg_counts_dims
+        GROUP  BY f_chr, 
+                  f_pos, 
+                  f_ensembl_gp_id) facts 
+       RIGHT JOIN dim_genomic_position_ensembl 
+               ON f_ensembl_gp_id = gp_id  
+GROUP  BY gp_trans_id
+ORDER  BY gp_trans_id
+limit 10; 
+```
 #####SparkSQL
+```sql
+SELECT gp_trans_id, 
+       Min(avg_total_depth)                     AS min, 
+       Percentile_approx(avg_total_depth, 0.25) AS 25_percentile, 
+       Percentile_approx(avg_total_depth, 0.5)  AS median, 
+       Percentile_approx(avg_total_depth, 0.75) AS 75_percentile, 
+       Max(avg_total_depth)                     AS max 
+FROM   (SELECT SUM(f_sum_total_depth) / SUM(f_cnt_alter) AS avg_total_depth, 
+               f_chr, 
+               f_pos, 
+               f_ensembl_gp_id 
+        FROM   dwh.fact_agg_counts_dims
+        GROUP  BY f_chr, 
+                  f_pos, 
+                  f_ensembl_gp_id) facts 
+       RIGHT JOIN dim_genomic_position_ensembl 
+               ON f_ensembl_gp_id = gp_id  
+GROUP  BY gp_trans_id
+ORDER  BY gp_trans_id
+limit 10; 
 #####Presto
+```sql
+SELECT gp_trans_id, 
+       Min(avg_total_depth)                     AS min, 
+       Approx_percentile(avg_total_depth, 0.25) AS 25_percentile, 
+       Approx_percentile(avg_total_depth, 0.5)  AS median, 
+       Approx_percentile(avg_total_depth, 0.75) AS 75_percentile, 
+       Max(avg_total_depth)                     AS max 
+FROM   (SELECT SUM(f_sum_total_depth) / SUM(f_cnt_alter) AS avg_total_depth, 
+               f_chr, 
+               f_pos, 
+               f_ensembl_gp_id 
+        FROM   dwh.fact_agg_counts_dims
+        GROUP  BY f_chr, 
+                  f_pos, 
+                  f_ensembl_gp_id) facts 
+       RIGHT JOIN dim_genomic_position_ensembl 
+               ON f_ensembl_gp_id = gp_id  
+GROUP  BY gp_trans_id
+ORDER  BY gp_trans_id
+limit 10;
+``` 
 #####MonetDB
+```sql
+SELECT gp_trans_id, 
+   Min(avg_total_depth)                     AS min_t, 
+       QUANTILE(avg_total_depth, 0.25) AS "25_percentile", 
+       QUANTILE(avg_total_depth, 0.5)  AS median, 
+       QUANTILE(avg_total_depth, 0.75) AS "75_percentile", 
+       Max(avg_total_depth)                     AS max_t 
+FROM   (SELECT SUM(f_sum_total_depth) / SUM(f_cnt_alter) AS avg_total_depth, 
+               f_chr, 
+               f_pos, 
+               f_ensembl_gp_id,
+               gp_trans_id 
+        FROM   dwh.fact_agg_genotypes_counts_dims
+        GROUP  BY f_chr, 
+                  f_pos, 
+                  f_ensembl_gp_id,
+                    gp_trans_id) facts 
+GROUP  BY gp_trans_id
+ORDER  BY gp_trans_id
+limit 10; 
+```
 ######Kylin
-
-
+```sql
+SELECT gp_trans_id, 
+   Min(avg_total_depth)                     AS min_t, 
+       Max(avg_total_depth)                     AS max_t 
+FROM   (SELECT SUM(f_sum_total_depth) / SUM(f_cnt_alter) AS avg_total_depth, 
+               f_chr, 
+               f_pos, 
+               f_ensembl_gp_id,
+               gp_trans_id 
+        FROM   dwh.fact_agg_genotypes_counts_dims_orc
+        GROUP  BY f_chr, 
+                  f_pos, 
+                  f_ensembl_gp_id,
+                    gp_trans_id) facts 
+GROUP  BY gp_trans_id
+ORDER  BY gp_trans_id
+limit 10; 
+```
 ###Query4b
 ####raw
 #####Hive
+```sql
+SELECT
+      gp_trans_id
+    , gp_exon_num
+    , min(avg_total_depth) as min
+    , percentile_approx(avg_total_depth, 0.25) as 25_percentile
+    , percentile_approx(avg_total_depth, 0.5) as median
+    , percentile_approx(avg_total_depth, 0.75) as 75_percentile
+    , max(avg_total_depth) as max
+FROM
+  (SELECT
+    avg(f_total_depth) as avg_total_depth
+  , f_chr
+  , f_pos
+  , f_ensembl_gp_id
+  FROM fact_new_pq
+  GROUP BY f_chr, f_pos, f_ensembl_gp_id) facts
+RIGHT JOIN dim_genomic_position_ensembl ON f_ensembl_gp_id = gp_id
+WHERE gp_trans_id = 'ENST00000424598'
+GROUP BY gp_trans_id, gp_exon_num
+ORDER BY gp_exon_num;
+```
 #####SparkSQL
+```sql
+SELECT
+      gp_trans_id
+    , gp_exon_num
+    , min(avg_total_depth) as min
+    , percentile_approx(avg_total_depth, 0.25) as 25_percentile
+    , percentile_approx(avg_total_depth, 0.5) as median
+    , percentile_approx(avg_total_depth, 0.75) as 75_percentile
+    , max(avg_total_depth) as max
+FROM
+  (SELECT
+    avg(f_total_depth) as avg_total_depth
+  , f_chr
+  , f_pos
+  , f_ensembl_gp_id
+  FROM fact_new_pq
+  GROUP BY f_chr, f_pos, f_ensembl_gp_id) facts
+RIGHT JOIN dim_genomic_position_ensembl ON f_ensembl_gp_id = gp_id
+WHERE gp_trans_id = 'ENST00000424598'
+GROUP BY gp_trans_id, gp_exon_num
+ORDER BY gp_exon_num;
+```
 #####Presto
-
+```sql
+SELECT
+      gp_trans_id
+    , gp_exon_num
+    , min(avg_total_depth) as min
+    , Approx_percentile(avg_total_depth, 0.25) as "25_percentile"
+    , Approx_percentile(avg_total_depth, 0.5) as median
+    , Approx_percentile(avg_total_depth, 0.75) as "75_percentile"
+    , max(avg_total_depth) as max
+FROM
+  (SELECT
+    avg(f_total_depth) as avg_total_depth
+  , f_chr
+  , f_pos
+  , f_ensembl_gp_id
+  FROM fact_new_pq
+  GROUP BY f_chr, f_pos, f_ensembl_gp_id) facts
+RIGHT JOIN dim_genomic_position_ensembl ON f_ensembl_gp_id = gp_id
+WHERE gp_trans_id = 'ENST00000424598'
+GROUP BY gp_trans_id, gp_exon_num
+ORDER BY gp_exon_num;
+```
 ####aggr
 #####Hive
+```sql
+SELECT gp_trans_id, 
+       gp_exon_num, 
+       Min(avg_total_depth)                     AS min, 
+       Percentile_approx(avg_total_depth, 0.25) AS 25_percentile, 
+       Percentile_approx(avg_total_depth, 0.5)  AS median, 
+       Percentile_approx(avg_total_depth, 0.75) AS 75_percentile, 
+       Max(avg_total_depth)                     AS max 
+FROM   (SELECT SUM(f_sum_total_depth) / SUM(f_cnt_alter) AS avg_total_depth, 
+               f_chr, 
+               f_pos, 
+               f_ensembl_gp_id 
+        FROM   dwh.fact_agg_genotypes_counts_orc_partitioned
+        GROUP  BY f_chr, 
+                  f_pos, 
+                  f_ensembl_gp_id) facts 
+       RIGHT JOIN dim_genomic_position_ensembl 
+               ON f_ensembl_gp_id = gp_id 
+WHERE  gp_trans_id = 'ENST00000424598' 
+GROUP  BY gp_trans_id, 
+          gp_exon_num 
+ORDER  BY gp_exon_num; 
+```
 #####SparkSQL
+```sql
+SELECT gp_trans_id, 
+       gp_exon_num, 
+       Min(avg_total_depth)                     AS min, 
+       Percentile_approx(avg_total_depth, 0.25) AS 25_percentile, 
+       Percentile_approx(avg_total_depth, 0.5)  AS median, 
+       Percentile_approx(avg_total_depth, 0.75) AS 75_percentile, 
+       Max(avg_total_depth)                     AS max 
+FROM   (SELECT SUM(f_sum_total_depth) / SUM(f_cnt_alter) AS avg_total_depth, 
+               f_chr, 
+               f_pos, 
+               f_ensembl_gp_id 
+        FROM   dwh.fact_agg_genotypes_counts_orc_partitioned
+        GROUP  BY f_chr, 
+                  f_pos, 
+                  f_ensembl_gp_id) facts 
+       RIGHT JOIN dim_genomic_position_ensembl 
+               ON f_ensembl_gp_id = gp_id 
+WHERE  gp_trans_id = 'ENST00000424598' 
+GROUP  BY gp_trans_id, 
+          gp_exon_num 
+ORDER  BY gp_exon_num; 
+```
+
 #####Presto
+```sql
+SELECT gp_trans_id, 
+       gp_exon_num, 
+       Min(avg_total_depth)                     AS min, 
+       Approx_percentile(avg_total_depth, 0.25) AS "25_percentile", 
+       Approx_percentile(avg_total_depth, 0.5)  AS median, 
+       Approx_percentile(avg_total_depth, 0.75) AS "75_percentile", 
+       Max(avg_total_depth)                     AS max 
+FROM   (SELECT SUM(f_sum_total_depth) / SUM(f_cnt_alter) AS avg_total_depth, 
+               f_chr, 
+               f_pos, 
+               f_ensembl_gp_id 
+        FROM   dwh.fact_agg_genotypes_counts_pq
+        GROUP  BY f_chr, 
+                  f_pos, 
+                  f_ensembl_gp_id) facts 
+       RIGHT JOIN dim_genomic_position_ensembl 
+               ON f_ensembl_gp_id = gp_id 
+WHERE  gp_trans_id = 'ENST00000424598' 
+GROUP  BY gp_trans_id, 
+          gp_exon_num 
+ORDER  BY gp_exon_num; 
+```
 #####MonetDB
+```sql
+SELECT gp_trans_id, 
+       gp_exon_num, 
+       Min(avg_total_depth)                     AS min_t, 
+       QUANTILE(avg_total_depth, 0.25) AS "25_percentile", 
+       QUANTILE(avg_total_depth, 0.5)  AS median, 
+       QUANTILE(avg_total_depth, 0.75) AS "75_percentile", 
+       Max(avg_total_depth)                     AS max_t 
+FROM   (SELECT SUM(f_sum_total_depth) / SUM(f_cnt_alter) AS avg_total_depth, 
+               f_chr, 
+               f_pos, 
+               f_ensembl_gp_id 
+        FROM   dwh.fact_agg_genotypes_counts
+        GROUP  BY f_chr, 
+                  f_pos, 
+                  f_ensembl_gp_id) facts 
+       RIGHT JOIN dwh.dim_genomic_position_ensembl 
+               ON f_ensembl_gp_id = gp_id 
+WHERE  gp_trans_id = 'ENST00000424598' 
+GROUP  BY gp_trans_id, 
+          gp_exon_num 
+ORDER  BY gp_exon_num;
+```
 
 ####aggr+denorm
 #####Hive
+```sql
+SELECT gp_trans_id, 
+       gp_exon_num, 
+       Min(avg_total_depth)                     AS min, 
+       Percentile_approx(avg_total_depth, 0.25) AS 25_percentile, 
+       Percentile_approx(avg_total_depth, 0.5)  AS median, 
+       Percentile_approx(avg_total_depth, 0.75) AS 75_percentile, 
+       Max(avg_total_depth)                     AS max 
+FROM   (SELECT SUM(f_sum_total_depth) / SUM(f_cnt_alter) AS avg_total_depth, 
+               f_chr, 
+               f_pos, 
+               f_ensembl_gp_id,
+               gp_trans_id,
+               gp_exon_num
+        FROM   dwh.fact_agg_genotypes_counts_dims_pq
+        GROUP  BY f_chr, 
+                  f_pos, 
+                  f_ensembl_gp_id,
+                  gp_trans_id,
+                  gp_exon_num) facts 
+WHERE  gp_trans_id = 'ENST00000424598' 
+GROUP  BY gp_trans_id, 
+          gp_exon_num 
+ORDER  BY gp_exon_num; 
+```
 #####SparkSQL
+```sql
+SELECT gp_trans_id, 
+       gp_exon_num, 
+       Min(avg_total_depth)                     AS min, 
+       Percentile_approx(avg_total_depth, 0.25) AS 25_percentile, 
+       Percentile_approx(avg_total_depth, 0.5)  AS median, 
+       Percentile_approx(avg_total_depth, 0.75) AS 75_percentile, 
+       Max(avg_total_depth)                     AS max 
+FROM   (SELECT SUM(f_sum_total_depth) / SUM(f_cnt_alter) AS avg_total_depth, 
+               f_chr, 
+               f_pos, 
+               f_ensembl_gp_id,
+               gp_trans_id,
+               gp_exon_num
+        FROM   dwh.fact_agg_genotypes_counts_dims_pq
+        GROUP  BY f_chr, 
+                  f_pos, 
+                  f_ensembl_gp_id,
+                  gp_trans_id,
+                  gp_exon_num) facts 
+WHERE  gp_trans_id = 'ENST00000424598' 
+GROUP  BY gp_trans_id, 
+          gp_exon_num 
+ORDER  BY gp_exon_num;
+```
 #####Presto
+```sql
+SELECT gp_trans_id, 
+       gp_exon_num, 
+       Min(avg_total_depth)                     AS min, 
+       Approx_percentile(avg_total_depth, 0.25) AS "25_percentile", 
+       Approx_percentile(avg_total_depth, 0.5)  AS median, 
+       Approx_percentile(avg_total_depth, 0.75) AS "75_percentile", 
+       Max(avg_total_depth)                     AS max 
+FROM   (SELECT SUM(f_sum_total_depth) / SUM(f_cnt_alter) AS avg_total_depth, 
+               f_chr, 
+               f_pos, 
+               f_ensembl_gp_id,
+               gp_trans_id,
+               gp_exon_num               
+        FROM   dwh.fact_agg_genotypes_counts_dims_orc
+        GROUP  BY f_chr, 
+                  f_pos, 
+                  f_ensembl_gp_id,
+                  gp_trans_id,
+                  gp_exon_num) facts 
+WHERE  gp_trans_id = 'ENST00000424598' 
+GROUP  BY gp_trans_id, 
+          gp_exon_num 
+ORDER  BY gp_exon_num; 
+```
 #####MonetDB
+```sql
+SELECT gp_trans_id, 
+       gp_exon_num, 
+       Min(avg_total_depth)                     AS min_t, 
+        QUANTILE(avg_total_depth, 0.25) AS "25_percentile",  
+QUANTILE(avg_total_depth, 0.50) AS "median",
+QUANTILE(avg_total_depth, 0.75) AS "25_percentile",
+       Max(avg_total_depth)                     AS max_t 
+FROM   (SELECT Sum(f_sum_total_depth) / Sum(f_cnt_alter) AS avg_total_depth, 
+               f_chr, 
+               f_pos, 
+               f_ensembl_gp_id, 
+               gp_exon_num, 
+               gp_trans_id 
+        FROM   dwh.fact_agg_genotypes_counts_dims 
+        WHERE  f_chr='chr7' and gp_trans_id = 'ENST00000424598' 
+        GROUP  BY f_chr, 
+                  f_pos, 
+                  f_ensembl_gp_id, 
+                  gp_trans_id, 
+                  gp_exon_num) sq 
+GROUP  BY gp_trans_id, 
+          gp_exon_num 
+ORDER  BY gp_exon_num; 
+```
 ######Kylin
+```sql
+SELECT gp_trans_id, 
+       gp_exon_num, 
+       Min(avg_total_depth)                     AS min_t, 
+       Max(avg_total_depth)                     AS max_t 
+FROM   (SELECT Sum(f_sum_total_depth) / Sum(f_cnt_alter) AS avg_total_depth, 
+               f_chr, 
+               f_pos, 
+               f_ensembl_gp_id, 
+               gp_exon_num, 
+               gp_trans_id 
+        FROM   dwh.fact_agg_genotypes_counts_dims_orc 
+  WHERE  f_chr='chr7' and gp_trans_id = 'ENST00000424598' 
+        GROUP  BY f_chr, 
+                  f_pos, 
+                  f_ensembl_gp_id, 
+                  gp_trans_id, 
+                  gp_exon_num) sq 
+GROUP  BY gp_trans_id, 
+          gp_exon_num 
+ORDER  BY gp_exon_num; 
+```
