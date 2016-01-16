@@ -1,5 +1,11 @@
 To generate samples with random variants generated based on dbNSFP database values you can use provided Spark job.
 
+# How to build
+
+In folder `${project_root}/samplesgenerator` run command `sbt assembly`
+
+Then resulting jar will be present in `${project_root}/samplesgenerator/target/scala-2.10/gate-generate-samples-assembly-1.0.jar`
+
 # Prequisites
 
 ## Variants and frequencies
