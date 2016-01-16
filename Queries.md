@@ -4,11 +4,17 @@
 
 [Query 1b](#query1b)
 
-[Query 2](#query2)
+[Query 2a](#query2a)
 
-[Query 3](#query3)
+[Query 2b](#query2b)
 
-[Query 4](#query4)
+[Query 3a](#query3a)
+
+[Query 3b](#query3b)
+
+[Query 4a](#query4a)
+
+[Query 4b](#query4b)
 
 ##Query1
 
