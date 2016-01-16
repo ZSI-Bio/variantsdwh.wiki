@@ -1,6 +1,8 @@
 #Queries
 
-[Query 1](#query1)
+[Query 1a](#query1a)
+
+[Query 1b](#query1b)
 
 [Query 2](#query2)
 
