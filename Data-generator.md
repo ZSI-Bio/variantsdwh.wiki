@@ -5,9 +5,54 @@ To generate samples with random variants generated based on dbNSFP database valu
 ## Variants and frequencies
 There has to be a table with variants and its frequencies present in hive.(We used the dbNSFP database to generate one) with following columns:
 
+```
++--------------+------------+
+|   col_name   | data_type  |
++--------------+------------+
+| reference    | string     |
+| alternative  | string     |
+| hg19_chr     | string     |
+| hg19_pos     | int        |
+| exac_ac      | string     |
+| exac_af      | double     |
+| exac_adj_ac  | string     |
+| exac_adj_af  | double     |
+| exac_afr_ac  | string     |
+| exac_afr_af  | double     |
+| exac_amr_ac  | string     |
+| exac_amr_af  | double     |
+| exac_eas_ac  | string     |
+| exac_eas_af  | double     |
+| exac_fin_ac  | string     |
+| exac_fin_af  | double     |
+| exac_nfe_ac  | string     |
+| exac_nfe_af  | double     |
+| exac_sas_ac  | string     |
+| exac_sas_af  | double     |
+| mean         | double     |
++--------------+------------+
+```
+
 ## Countries population
 
+One has to provide a file with population of countries which to choose from.
+Example format:
 
+```
+4,AF,Afghanistan,Asia,31627506
+8,AL,Albania,Europe,2894475
+10,AQ,Antarctica,other,0
+12,DZ,Algeria,Africa,38934334
+16,AS,American Samoa,Oceania,55434
+20,AD,Andorra,Europe,72786
+24,AO,Angola,Africa,24227524
+28,AG,Antigua and Barbuda,Americas,90900
+31,AZ,Azerbaijan,Asia,9537823
+32,AR,Argentina,Americas,42980026
+36,AU,Australia,Oceania,23490736
+40,AT,Austria,Europe,8534492
+```
+Where columns are as follows: country id, country code, country name, region name, population.
 
 # Usage
 
