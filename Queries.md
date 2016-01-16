@@ -1,7 +1,13 @@
 #Queries
 
 [Query 1](#query1)
+
 [Query 2](#query2)
+
+[Query 3](#query3)
+
+[Query 4](#query4)
+
 ##Query1
 
 ###Query1a
