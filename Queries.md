@@ -1,7 +1,7 @@
 #Queries
 
-[Query 1](##Query1)
-[Query 2](##Query2)
+[Query 1](#query1)
+[Query 2](#query2)
 ##Query1
 
 ###Query1a
