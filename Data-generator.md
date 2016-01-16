@@ -2,7 +2,10 @@ To generate samples with random variants generated based on dbNSFP database valu
 
 # Prequisites
 
+## Variants and frequencies
 There has to be a table with variants and its frequencies present in hive.(We used the dbNSFP database to generate one) with following columns:
+
+## Countries population
 
 
 
