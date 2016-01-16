@@ -1,5 +1,11 @@
 To generate samples with random variants generated based on dbNSFP database values you can use provided Spark job.
 
+# Prequisites
+
+There has to be a table with variants and its frequencies present in hive.(We used the dbNSFP database to generate one) with following columns:
+
+
+
 # Usage
 
     Usage: spark-submit <spark-options> pl.edu.pw.elka.GenerateDataJob -a [AnnotationTable] -v [VariantTable] 
@@ -28,15 +34,11 @@ First of all for each sample a country of origin is drawn. The countries are div
 
 For each variant from dbNSFP database a genotype is drawn based on proper allelic frequency. Probabilities for different genotypes are as follows:
 
-<table border="1">
-    <tr><td>Genotype</td><td>Probability</td></tr>
-    <tr><td>0/0</td><td>1 - 4 * af + 2 * af ^ 2 ^</td></tr>
-    <tr><td>0/1*</td><td>2 * af * (1 - af)</td></tr>
-    <tr><td>0/1</td><td>2 * af * (1 - af)</td></tr>
-    <tr><td>1/1*</td><td>af ^ 2 ^</td></tr>
-    <tr><td>1/1</td><td>af ^ 2 ^</td></tr>
-</table>
+| Genotype | Probability |
+|----------|-------------|
+|0/0 | 1 - 2 * af +  af ^ 2 |
+|0/1 | 2 * af * (1 - af)|
+|1/1 | af ^ 2 |
 
-Where genotypes with '*' are supposed to be false positivies
 
-Then for each variant that is not reference homozygot, parameters from input variant table are being drawn.
+Then for each variant that is not reference homozygot, allele depth and total depth is drawn as to have same mean as present in ExAC.
