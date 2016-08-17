@@ -2602,5 +2602,5 @@ SELECT DISTINCT f_chr
                     , f_sample_id
                     , if(f_genotype='1/1',2,1) as genotype_val 
       FROM fact_new_orc 
-      WHERE f_chr = '1' AND f_pos > 1000000 AND f_pos < 2000000 AND f_sample_id =13685 LIMIT 100;
+      WHERE f_chr = 'chr1' AND f_pos > 1000000 AND f_pos < 2000000 AND f_sample_id =13685 LIMIT 100;
 ```
