@@ -2594,6 +2594,8 @@ ORDER  BY gp_exon_num;
 
 # Range queries (KUDU)
 
+###### Hive
+```sql
 SELECT DISTINCT f_chr
                     , f_pos
                     , f_alt
@@ -2601,3 +2603,4 @@ SELECT DISTINCT f_chr
                     , if(f_genotype='1/1',2,1) as genotype_val 
       FROM fact_new_orc 
       WHERE f_chr = '1' AND f_pos > 1000000 AND f_pos < 2000000 AND f_sample_id =13685 LIMIT 100;
+```
