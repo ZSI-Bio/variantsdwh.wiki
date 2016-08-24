@@ -16,6 +16,9 @@
 
 [Query 4b](#query4b)
 
+[Query 5](#query5)
+
+
 ##Query1
 
 ###Query1a
@@ -2592,9 +2595,10 @@ GROUP  BY gp_trans_id,
 ORDER  BY gp_exon_num; 
 ```
 
-# Range queries (KUDU)
+###Query5
+####raw
+###### Hive/SparkSQL/Presto/Impala
 
-###### Hive
 ```sql
 SELECT DISTINCT f_chr
                     , f_pos
